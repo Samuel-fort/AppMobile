@@ -1,73 +1,23 @@
-<?php
-function e($v){ return htmlspecialchars($v ?? '', ENT_QUOTES, 'UTF-8'); }
-function cls_invalid($errors, $field){ return ($errors[$field] ?? '') !== '' ? 'is-invalid' : ''; }
-?>
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-  <meta charset="UTF-8">
-  <title>Inscription</title>
-  <link rel="stylesheet" href="/flight-mvc-validation-skeleton/public/css/bootstrap.min.css">
-</head>
-<body class="bg-light">
-<div class="container mt-5">
-  <div class="row justify-content-center">
-    <div class="col-md-6">
-      <div class="card">
-        <div class="card-header text-center"><h4>Inscription utilisateur</h4></div>
-        <div class="card-body">
-
-          <?php if (!empty($success)): ?>
-            <div class="alert alert-success">Inscription réussie ✅</div>
-          <?php endif; ?>
-
-          <form id="registerForm" method="post" action="/register" novalidate>
-            <div id="formStatus" class="alert d-none"></div>
-
-            <div class="mb-3">
-              <label for="nom" class="form-label">Nom</label>
-              <input id="nom" name="nom" class="form-control <?= cls_invalid($errors,'nom') ?>" value="<?= e($values['nom'] ?? '') ?>">
-              <div class="invalid-feedback" id="nomError"><?= e($errors['nom'] ?? '') ?></div>
-            </div>
-
-            <div class="mb-3">
-              <label for="prenom" class="form-label">Prénom</label>
-              <input id="prenom" name="prenom" class="form-control <?= cls_invalid($errors,'prenom') ?>" value="<?= e($values['prenom'] ?? '') ?>">
-              <div class="invalid-feedback" id="prenomError"><?= e($errors['prenom'] ?? '') ?></div>
-            </div>
-
-            <div class="mb-3">
-              <label for="email" class="form-label">Email</label>
-              <input id="email" name="email" class="form-control <?= cls_invalid($errors,'email') ?>" value="<?= e($values['email'] ?? '') ?>">
-              <div class="invalid-feedback" id="emailError"><?= e($errors['email'] ?? '') ?></div>
-            </div>
-
-            <div class="mb-3">
-              <label for="password" class="form-label">Mot de passe</label>
-              <input id="password" name="password" type="password" class="form-control <?= cls_invalid($errors,'password') ?>">
-              <div class="invalid-feedback" id="passwordError"><?= e($errors['password'] ?? '') ?></div>
-            </div>
-
-            <div class="mb-3">
-              <label for="confirm_password" class="form-label">Confirmation</label>
-              <input id="confirm_password" name="confirm_password" type="password" class="form-control <?= cls_invalid($errors,'confirm_password') ?>">
-              <div class="invalid-feedback" id="confirmPasswordError"><?= e($errors['confirm_password'] ?? '') ?></div>
-            </div>
-
-            <div class="mb-3">
-              <label for="telephone" class="form-label">Téléphone</label>
-              <input id="telephone" name="telephone" class="form-control <?= cls_invalid($errors,'telephone') ?>" value="<?= e($values['telephone'] ?? '') ?>">
-              <div class="invalid-feedback" id="telephoneError"><?= e($errors['telephone'] ?? '') ?></div>
-            </div>
-
-            <button class="btn btn-primary w-100" type="submit">S'inscrire</button>
-          </form>
-
-          <script src="/flight-mvc-validation-skeleton/public/js/validation-ajax.js" defer></script>
-        </div>
-      </div>
+<h1>Inscription</h1>
+<?php $formErrors = isset($errors) ? $errors : array(); $formValues = isset($values) ? $values : array(); ?>
+<?php if (count(array_filter($formErrors))): ?><p role="alert">Le formulaire contient <?= count(array_filter($formErrors)) ?> erreur(s). Corrigez les champs indiqués.</p><?php endif; ?>
+<form id="registerForm" method="post" action="<?= e(url('/register')) ?>" data-ajax-validation="<?= e(url('/api/validate/register')) ?>">
+  <?= csrf_field() ?>
+  <p id="formStatus" role="status"></p>
+  <?php foreach (array('nom' => 'Nom', 'prenom' => 'Prénom', 'email' => 'Adresse e-mail', 'telephone' => 'Téléphone') as $field => $label): ?>
+    <div class="mb-3">
+      <label class="form-label" for="<?= e($field) ?>"><?= e($label) ?></label>
+      <input class="form-control<?= !empty($formErrors[$field]) ? ' is-invalid' : '' ?>" id="<?= e($field) ?>" name="<?= e($field) ?>" value="<?= e($formValues[$field] ?? '') ?>" <?= $field === 'email' ? 'type="email"' : ($field === 'telephone' ? 'type="tel"' : 'type="text"') ?>>
+      <div class="invalid-feedback" id="<?= e($field) ?>Error"><?= e($formErrors[$field] ?? '') ?></div>
     </div>
-  </div>
-</div>
-</body>
-</html>
+  <?php endforeach; ?>
+  <?php foreach (array('password' => 'Mot de passe', 'confirm_password' => 'Confirmer le mot de passe') as $field => $label): ?>
+    <div class="mb-3">
+      <label class="form-label" for="<?= e($field) ?>"><?= e($label) ?></label>
+      <input class="form-control<?= !empty($formErrors[$field]) ? ' is-invalid' : '' ?>" id="<?= e($field) ?>" name="<?= e($field) ?>" type="password" autocomplete="new-password">
+      <div class="invalid-feedback" id="<?= e($field) ?>Error"><?= e($formErrors[$field] ?? '') ?></div>
+    </div>
+  <?php endforeach; ?>
+  <button class="btn btn-primary" type="submit">Créer mon compte</button>
+</form>
+<p class="mt-3"><a href="<?= e(url('/login')) ?>">J’ai déjà un compte</a></p>

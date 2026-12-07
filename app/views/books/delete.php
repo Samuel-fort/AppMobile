@@ -1,0 +1,2 @@
+<h1>Confirmer la suppression</h1><p>Mettre « <?= e($book['titre']) ?> » dans la corbeille ?</p><p>Emprunts liés : <?= (int)$counts['total'] ?>.</p>
+<form method="post" action="<?= e(url('/admin/books/' . (int)$book['id'] . '/delete')) ?>"><?= csrf_field() ?><button class="btn btn-danger" type="submit">Confirmer la suppression</button> <a class="btn btn-secondary" href="<?= e(url('/books/' . (int)$book['id'])) ?>">Annuler</a></form>

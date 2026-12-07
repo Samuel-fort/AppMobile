@@ -1,0 +1,11 @@
+<h1>Catalogue</h1>
+<?php if ($user['role'] === 'admin'): ?><p><a class="btn btn-primary" href="<?= e(url('/admin/books/new')) ?>">Ajouter un livre</a></p><?php endif; ?>
+<form method="get" action="<?= e(url('/books')) ?>" class="row g-2 mb-3">
+  <div class="col-md-4"><label for="q" class="form-label">Recherche</label><input id="q" name="q" class="form-control" value="<?= e($filters['q']) ?>" data-book-search></div>
+  <div class="col-md-3"><label for="category" class="form-label">Catégorie</label><select id="category" name="category" class="form-select"><option value="0">Toutes les catégories</option><?php foreach ($categories as $category): ?><option value="<?= (int)$category['id'] ?>"<?= (int)$filters['category'] === (int)$category['id'] ? ' selected' : '' ?>><?= e($category['nom']) ?></option><?php endforeach; ?></select></div>
+  <div class="col-md-2"><label for="availability" class="form-label">Disponibilité</label><select id="availability" name="availability" class="form-select"><option value="">Tous</option><option value="available"<?= $filters['availability'] === 'available' ? ' selected' : '' ?>>Disponibles</option><option value="unavailable"<?= $filters['availability'] === 'unavailable' ? ' selected' : '' ?>>Indisponibles</option></select></div>
+  <div class="col-md-2"><label for="sort" class="form-label">Trier par</label><select id="sort" name="sort" class="form-select"><?php foreach (array('titre'=>'Titre','auteur'=>'Auteur','categorie'=>'Catégorie','annee'=>'Année') as $key=>$name): ?><option value="<?= e($key) ?>"<?= $filters['sort'] === $key ? ' selected' : '' ?>><?= e($name) ?></option><?php endforeach; ?></select></div>
+  <div class="col-md-1"><label for="direction" class="form-label">Ordre</label><select id="direction" name="direction" class="form-select"><option value="asc"<?= $filters['direction'] === 'asc' ? ' selected' : '' ?>>Croissant</option><option value="desc"<?= $filters['direction'] === 'desc' ? ' selected' : '' ?>>Décroissant</option></select></div>
+  <div class="col-12"><button class="btn btn-secondary" type="submit">Rechercher</button> <a href="<?= e(url('/books')) ?>">Réinitialiser les filtres</a></div>
+</form>
+<p data-list-status role="status"></p><div data-list-results><?php require __DIR__ . '/table.php'; ?></div>

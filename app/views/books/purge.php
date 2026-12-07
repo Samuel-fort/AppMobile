@@ -1,0 +1,2 @@
+<h1>Suppression définitive</h1><p>Supprimer définitivement « <?= e($book['titre']) ?> » ? Cette opération ne peut pas être annulée.</p>
+<form method="post" action="<?= e(url('/admin/books/' . (int)$book['id'] . '/purge')) ?>"><?= csrf_field() ?><button class="btn btn-danger" type="submit">Confirmer la suppression définitive</button> <a class="btn btn-secondary" href="<?= e(url('/admin/trash')) ?>">Annuler</a></form>

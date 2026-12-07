@@ -1,0 +1,5 @@
+body { background: #fff; color: #212529; }
+a:focus, button:focus, input:focus, select:focus, textarea:focus { outline: 3px solid #174ea6; outline-offset: 2px; }
+.navbar-nav { flex-wrap: wrap; }
+.breadcrumb { background: transparent; padding-left: 0; }
+.table th { white-space: nowrap; }

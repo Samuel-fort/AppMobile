@@ -1,101 +1,62 @@
-document.addEventListener("DOMContentLoaded", () => {
-  const form = document.querySelector("#registerForm");
+document.addEventListener("DOMContentLoaded", function () {
+  var form = document.querySelector("#registerForm");
   if (!form) return;
+  var fields = ["nom", "prenom", "email", "password", "confirm_password", "telephone"];
+  var pending = null;
+  var url = form.getAttribute("data-ajax-validation");
+  var status = document.getElementById("formStatus");
 
-  const statusBox = document.querySelector("#formStatus");
-
-  const map = {
-    nom: { input: "#nom", err: "#nomError" },
-    prenom: { input: "#prenom", err: "#prenomError" },
-    email: { input: "#email", err: "#emailError" },
-    password: { input: "#password", err: "#passwordError" },
-    confirm_password: { input: "#confirm_password", err: "#confirmPasswordError" },
-    telephone: { input: "#telephone", err: "#telephoneError" },
-  };
-
-  function setStatus(type, msg) {
-    if (!statusBox) return;
-    if (!msg) {
-      statusBox.className = "alert d-none";
-      statusBox.textContent = "";
-      return;
-    }
-    statusBox.className = `alert alert-${type}`;
-    statusBox.textContent = msg;
-  }
-
-  function clearFeedback() {
-    Object.keys(map).forEach((k) => {
-      const input = document.querySelector(map[k].input);
-      const err = document.querySelector(map[k].err);
-      input.classList.remove("is-invalid", "is-valid");
-      if (err) err.textContent = "";
+  function display(result) {
+    fields.forEach(function (name) {
+      var input = form.elements[name];
+      var feedback = document.getElementById(name + "Error");
+      var message = result.errors && result.errors[name] ? result.errors[name] : "";
+      input.classList.toggle("is-invalid", !!message);
+      if (feedback) feedback.textContent = message;
     });
-    setStatus(null, "");
+    if (status) {
+      status.textContent = result.ok ? "" : "Veuillez corriger les champs indiqués.";
+    }
+    return result;
   }
 
-  function applyServerResult(data) {
-    if (data.values && data.values.telephone) {
-      document.querySelector("#telephone").value = data.values.telephone;
-    }
-
-    Object.keys(map).forEach((k) => {
-      const input = document.querySelector(map[k].input);
-      const err = document.querySelector(map[k].err);
-      const msg = (data.errors && data.errors[k]) ? data.errors[k] : "";
-
-      if (msg) {
-        input.classList.add("is-invalid");
-        input.classList.remove("is-valid");
-        if (err) err.textContent = msg;
-      } else {
-        input.classList.remove("is-invalid");
-        input.classList.add("is-valid");
-        if (err) err.textContent = "";
-      }
-    });
-
-    if (data.errors && data.errors._global) {
-      setStatus("warning", data.errors._global);
-    }
-  }
-
-  async function callValidate() {
-    const fd = new FormData(form);
-    const res = await fetch("/api/validate/register", {
+  function validate() {
+    if (pending) pending.abort();
+    pending = new AbortController();
+    return fetch(url, {
       method: "POST",
-      body: fd,
-      headers: { "X-Requested-With": "XMLHttpRequest" },
-    });
-    if (!res.ok) throw new Error("Erreur serveur lors de la validation.");
-    return res.json();
+      body: new FormData(form),
+      headers: {
+        "X-Requested-With": "XMLHttpRequest",
+        "X-CSRF-Token": form.elements.csrf_token.value
+      },
+      signal: pending.signal
+    }).then(function (response) {
+      if (!response.ok) throw new Error("La validation est momentanément indisponible.");
+      return response.json();
+    }).then(display);
   }
 
-  form.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    clearFeedback();
-
-    try {
-      const data = await callValidate();
-      applyServerResult(data);
-
-      if (data.ok) {
-        setStatus("success", "Validation OK ✅ Envoi en cours...");
+  form.addEventListener("submit", function (event) {
+    event.preventDefault();
+    validate().then(function (result) {
+      if (result && result.ok) {
+        var button = form.querySelector('button[type="submit"]');
+        if (button) {
+          button.textContent = "Envoi en cours…";
+          button.disabled = true;
+        }
         form.submit();
-      } else {
-        setStatus("danger", "Veuillez corriger les erreurs.");
       }
-    } catch (err) {
-      setStatus("warning", err.message || "Une erreur est survenue.");
-    }
+    }).catch(function () {
+      if (status) status.textContent = "La validation est momentanément indisponible. Réessayez.";
+    });
   });
-
-  Object.keys(map).forEach((k) => {
-    document.querySelector(map[k].input).addEventListener("blur", async () => {
-      try {
-        const data = await callValidate();
-        applyServerResult(data);
-      } catch (_) {}
+  fields.forEach(function (name) {
+    form.elements[name].addEventListener("blur", function () {
+      validate().catch(function () {
+        if (status) status.textContent = "La validation est momentanément indisponible. Réessayez.";
+      });
     });
   });
 });
